@@ -2,9 +2,11 @@
 
 [![pruebas](https://github.com/Borj-a239/CLI-DAM/actions/workflows/ci.yml/badge.svg)](https://github.com/Borj-a239/CLI-DAM/actions/workflows/ci.yml)
 
-CLI de terminal para estudiantes de 1º DAM: **navega** por tus carpetas de estudio,
-**monta la plantilla vacía** que toca a partir de un PDF de enunciado y **ejecuta
-acciones sobre tus ficheros** que defines tú en `acciones.json`, sin tocar código.
+CLI de terminal nacida en 1º DAM pero para **cualquiera** a quien le haga
+falta: **navega** por tus carpetas, **monta la plantilla vacía** que toca a
+partir de un PDF de enunciado y **ejecuta acciones sobre tus ficheros** que
+defines tú en `acciones.json`, sin tocar código. Apuntes, facturas, fotos:
+a `dam` le da igual cómo llames a tus carpetas.
 
 Nunca resuelve nada: preguntas literales, firmas sin cuerpo, ficheros vacíos.
 
@@ -15,9 +17,12 @@ Nunca resuelve nada: preguntas literales, firmas sin cuerpo, ficheros vacíos.
    están sin acabar.
 2. **Para quién:** para mí y para mi clase de DAM.
 3. **Cómo se usa:** `dam ORDEN [CARPETA] [opciones]` desde cualquier terminal.
-4. **Órdenes:** `--help`, `version`, `listar`, `acciones`, `validar`, `ejecutar`,
-   más `go`, `start`, `ver`, `last`, `edit` y `conf`.
-5. **Mis 3 acciones:** `copia-apuntes`, `renombrar-fotos`, `revisar-documentos`.
+4. **Órdenes:** las fijas (`--help`, `version`, `listar`, `acciones`,
+   `validar`, `ejecutar`, `go`, `start`, `ver`, `last`, `edit`, `editar`,
+   `conf`, `resumir`, `renombrar`, `comprobar-ia`) más las acciones de
+   `acciones.json` como órdenes directas.
+5. **Mis acciones (5):** `copia-apuntes`, `renombrar-fotos`, `revisar-documentos`
+    y las dos de IA: `resumir-apuntes`, `renombrar-por-contenido`.
 6. **Nunca hará:** borrar sin preguntar, sobrescribir ficheros, ni tocar rutas
    distintas de las que le indiques; y no genera soluciones, solo estructuras vacías.
 7. **Plataformas:** Linux primero; también Windows y macOS (pathlib, utf-8, sin

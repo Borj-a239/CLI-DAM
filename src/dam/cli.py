@@ -26,9 +26,9 @@ from .util import err
 app = typer.Typer(
     name="dam",
     help=(
-        "dam — navegación, plantillas y acciones con ficheros para 1º DAM.\n"
-        "Solo navega, monta estructuras vacías y aplica tus acciones; "
-        "nunca resuelve nada."
+        "dam — navegación, plantillas y acciones con ficheros.\n"
+        "Nacida en 1º DAM, útil para cualquiera: solo navega, monta estructuras "
+        "vacías y aplica tus acciones; nunca resuelve nada."
     ),
     no_args_is_help=True,
 )
