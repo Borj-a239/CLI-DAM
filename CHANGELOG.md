@@ -3,6 +3,22 @@
 Formato inspirado en *Keep a Changelog*; los números siguen
 [SemVer](https://semver.org/lang/es/) (`mayor.menor.parche`).
 
+## [Sin publicar]
+
+### Añadido
+
+- **`dam editar`**: abre `acciones.json` en el editor, en la ruta exacta donde
+  la CLI lo está usando, y en una pestaña (la orden vieja `dam edit` abre la
+  carpeta; `editar` va directo al fichero).
+- **Órdenes directas por acción**: si `./acciones.json` define
+  `copia-apuntes`, vale `dam copia-apuntes --simular` además del
+  `dam ejecutar copia-apuntes` de siempre, y las acciones salen en
+  `dam --help` con su descripción. El
+  registro se hace al importar, sobre `./acciones.json` (la ruta por defecto,
+  no un `--config` raro): si una acción se llama como una orden propia
+  (`validar`, `editar`…) la directa se omite con un aviso y manda `ejecutar`.
+  Dos pruebas nuevas fijan el comportamiento (46 en total).
+
 ## [1.2.0] — 2026-11-13
 
 ### Añadido

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 
 from typer.testing import CliRunner
 
@@ -96,3 +97,52 @@ def test_comprobar_ia_con_servidor_ok(monkeypatch):
     assert r.exit_code == 0
     assert "la IA responde" in r.output
     assert "OK" in r.output
+
+
+def test_orden_directa_desde_acciones_json(escribir_config, tmp_path):
+    # una acción de ./acciones.json se lanza directa (`dam marcador --simular`)
+    # y sale en la ayuda.
+    from dam import cli
+
+    notas = tmp_path / "notas"
+    notas.mkdir()
+    for i in range(4):
+        (notas / f"nota{i}.txt").write_text(
+            "La materia existe. " * 20, encoding="utf-8"
+        )
+    escribir_config(
+        [
+            {
+                "nombre": "marcador",
+                "descripcion": "prueba de orden directa",
+                "tipo": "revisar",
+                "origen": str(notas),
+            }
+        ]
+    )
+    cli._registro_directo(Path("acciones.json"))
+    try:
+        assert "marcador" in cli._directas_info
+        ayuda = runner.invoke(app, ["--help"])
+        assert "marcador" in ayuda.stdout
+        r = runner.invoke(app, ["marcador", "--simular"])
+        assert r.exit_code == 0, r.output
+        assert "SIMULACIÓN" in r.output
+    finally:
+        cli._registro_directo(Path("no-existe-ninguna.json"))
+
+
+def test_directa_con_nombre_reservado_se_omite(escribir_config):
+    # «validar» como acción NO pisa la orden propia: se omite la directa.
+    from dam import cli
+
+    escribir_config(
+        [{"nombre": "validar", "descripcion": "choca", "tipo": "revisar"}]
+    )
+    cli._registro_directo(Path("acciones.json"))
+    try:
+        assert "validar" not in cli._directas_info
+        r = runner.invoke(app, ["validar"])
+        assert r.exit_code == 0  # sigue siendo el `dam validar` de siempre
+    finally:
+        cli._registro_directo(Path("no-existe-ninguna.json"))

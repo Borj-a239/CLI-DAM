@@ -281,6 +281,17 @@ def ejecutar(
     si: bool = typer.Option(False, "--si", help="no pedir confirmación"),
 ) -> None:
     """Aplica una acción de acciones.json sobre una carpeta."""
+    _ejecutar_accion(ctx, nombre, carpeta, simular, si)
+
+
+def _ejecutar_accion(
+    ctx: typer.Context,
+    nombre: str,
+    carpeta: Optional[Path],
+    simular: bool,
+    si: bool,
+) -> None:
+    """El trabajo de `ejecutar`, reutilizado por las órdenes directas."""
     motor = _motor(ctx)
     try:
         accion = motor.accion(nombre)
@@ -454,6 +465,129 @@ def comprobar_ia() -> None:
         consola_err.print(f"[yellow]✘ {e}[/yellow]")
         raise typer.Exit(e.codigo_salida)
     consola.print(f"[green]✔ la IA responde:[/green] {respuesta}")
+
+
+# Puertas de edición por sistema: VS Code en cualquier sistema; las órdenes
+# nativas como respaldo. La ruta va como argumento suelto: `code fichero`
+# abre el fichero en una pestaña (con --diff abría la carpeta entera).
+_EDITOR_PUERTAS: List[Tuple[str, List[str]]] = [
+    ("code", []),
+    ("xdg-open", []),
+    ("open", []),
+]
+
+
+@app.command()
+def editar(ctx: typer.Context) -> None:
+    """Abre acciones.json en tu editor para tocarlo sin buscarlo a mano.
+
+    Abre la ruta que la CLI está usando (la opción global --config, por
+    defecto ./acciones.json donde estés), igual que `dam acciones`. La puerta
+    se elige por orden: VS Code en cualquier sistema (abre solo el fichero),
+    después la orden nativa. Si nada funciona, dice la ruta exacta.
+    """
+    import shutil
+    import subprocess
+
+    ruta = Path(ctx.obj).expanduser()
+    if not ruta.exists():
+        err(
+            f"no hay acciones.json en {ruta} (crea uno o usa --config)"
+        )
+        return
+    for orden, extras in _EDITOR_PUERTAS:
+        exe = shutil.which(orden)
+        if not exe:
+            continue
+        try:
+            subprocess.run([exe, *extras, str(ruta)], check=False)
+            consola.print(
+                f"Abriendo [bold]{markup.escape(str(ruta))}[/bold] con {orden}."
+            )
+            return
+        except OSError as exc:
+            consola.print(f"[yellow]{orden} no funcionó: {exc}[/yellow]")
+    consola.print(
+        f"No tengo a mano qué editor abrir. El fichero está en: "
+        f"[bold]{markup.escape(str(ruta))}[/bold]"
+    )
+
+
+# Órdenes directas por acción: si acciones.json define «copia-apuntes»,
+# puedes escribir `dam copia-apuntes --simular` en vez del `dam ejecutar
+# copia-apuntes --simular` de siempre. El registro va al importar, antes de
+# que Typer monte el árbol de comandos: así también salen en `dam --help`.
+# Limitaciones honestas: se registra ./acciones.json (la ruta por defecto),
+# no el --config de turno; y si una acción se llama como una orden propia,
+# esa directa se omite (siempre queda `dam ejecutar NOMBRE`).
+_COMANDOS_BASE = frozenset(
+    {
+        "go",
+        "last",
+        "edit",
+        "conf",
+        "ver",
+        "start",
+        "listar",
+        "acciones",
+        "validar",
+        "ejecutar",
+        "resumir",
+        "renombrar",
+        "comprobar-ia",
+        "editar",
+        "version",
+        "install-completion",
+        "show-completion",
+        "init-completions",
+    }
+)
+
+
+def _fabrica_directa(nombre: str):
+    """Función de orden cuya única misión: llamar a ejecutar con su nombre."""
+
+    def orden(
+        ctx: typer.Context,
+        carpeta: Optional[Path] = typer.Argument(
+            None, help="carpeta sobre la que actuar"
+        ),
+        simular: bool = typer.Option(
+            False, "--simular", help="enseña qué haría sin tocar nada"
+        ),
+        si: bool = typer.Option(False, "--si", help="no pedir confirmación"),
+    ) -> None:
+        _ejecutar_accion(ctx, nombre, carpeta, simular, si)
+
+    return orden
+
+
+_directas_info: Dict[str, object] = {}
+
+
+def _registro_directo(ruta: Path) -> None:
+    """Vuelve a registrar las directas desde cero (se llama al importar)."""
+    for info in _directas_info.values():
+        if info in app.registered_commands:
+            app.registered_commands.remove(info)
+    _directas_info.clear()
+    try:
+        acciones = acciones_loader.cargar(ruta)
+    except DamError:
+        return
+    for accion in acciones:
+        if accion["nombre"] in _COMANDOS_BASE:
+            consola_err.print(
+                f"[yellow]«{accion['nombre']}» coincide con una orden propia: "
+                f"para esa usa dam ejecutar {accion['nombre']}.[/yellow]"
+            )
+            continue
+        _directas_info[accion["nombre"]] = app.command(
+            name=accion["nombre"], help=accion.get("descripcion", "")
+        )(_fabrica_directa(accion["nombre"]))
+
+
+_registro_directo(Path("acciones.json"))
 
 
 def main(argv: Optional[List[str]] = None) -> int:

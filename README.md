@@ -77,6 +77,7 @@ Desinstalar: `uv tool uninstall dam`.
 | `dam resumir ARCHIVO [--dest D] [--max-palabras N] [--simular]` | resumen IA |
 | `dam renombrar ARCHIVO [--opciones N] [--simular] [--si]` | renombra por contenido: la IA propone y tú eliges |
 | `dam comprobar-ia` | dice si la IA del centro está disponible (sale con 4 si no) |
+| `dam editar` | abre `acciones.json` en el editor, en su ruta exacta |
 
 **Tab**: tras `dam --install-completion bash` (o `zsh`), el Tab completa
 órdenes y **documentos** (`.pdf .txt .md .docx .odt`):
@@ -91,6 +92,12 @@ dam resumir ~/Baixades/Ejercicio_CSS.pdf --simular
 dam renombrar ~/Baixades/Ejercicio_CSS.pdf      # 1) 2) 3) | n = a tu gusto | s = igual
 dam comprobar-ia                                # ¿está el modelo del centro? (0 sí, 4 no)
 ```
+
+Cada acción de tu `./acciones.json` sale además como **orden directa** (con su
+descripción en la ayuda): `dam copia-apuntes --simular` equivale a
+`dam ejecutar copia-apuntes --simular`. Se registra al arrancar y desde la
+carpeta actual; si una acción imita el nombre de una orden propia (`validar`,
+`editar`…) la directa se omite con un aviso y siempre manda `dam ejecutar`.
 
 ## IA (opcional, con el modelo del centro)
 
@@ -111,7 +118,7 @@ al historial ni a la pantalla.
 
 | Campo | Obligatorio | Qué significa |
 |---|---|---|
-| `nombre` | sí | lo que tecleas en `dam ejecutar`; único, minúsculas y guiones |
+| `nombre` | sí | lo que tecleas en `dam ejecutar` **o directo**: `dam copia-apuntes` |
 | `descripcion` | sí | la que enseña `dam acciones` |
 | `tipo` | sí | `mover` · `copiar` · `renombrar` · `renombrar-ia` · `borrar` · `revisar` · `resumir` |
 | `origen` | no | carpeta por defecto; admite `~` |
